@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SHIRAZ CHAT</title>
+<style>
+*{box-sizing:border-box;margin:0}
+body{font:15px system-ui,sans-serif;background:#111;color:var(--fg);--g:#00a859;--bg:#fff;--fg:#111;--bar:#00a859;--in:#f0f0f0;--out:#d7f8e3;--mut:#777;--line:#e5e5e5}
+body.dark{--bg:#0b0f0d;--fg:#eee;--bar:#121a16;--in:#1c2622;--out:#0b5d3b;--mut:#9aa8a0;--line:#223029}
+[hidden]{display:none!important}
+#app{position:relative;max-width:520px;height:100dvh;margin:auto;display:flex;flex-direction:column;background:var(--bg);overflow:hidden}
+header{background:var(--bar);color:#fff;padding:12px 14px;display:flex;align-items:center;gap:10px;font-size:17px}
+header>span{margin-left:auto}
+header button,footer button{background:none;border:0;color:inherit;font-size:20px;cursor:pointer}
+header small{color:#ffffffbb;display:block;font-size:12px}
+.hrow{display:flex;gap:10px;align-items:center}
+nav{display:flex;background:var(--bar)}
+nav a{flex:1;text-align:center;padding:10px;color:#ffffffaa;font-weight:600;border-bottom:3px solid transparent}
+nav a.on{color:#fff;border-color:#fff}
+main{flex:1;overflow-y:auto}
+.row{display:flex;gap:12px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line);cursor:pointer}
+.row:hover{background:var(--in)}
+.grow{flex:1;min-width:0}
+.grow b,.grow small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+small{color:var(--mut)}
+.av{width:44px;height:44px;border-radius:50%;background:var(--g);color:#fff;display:grid;place-items:center;font-weight:700;object-fit:cover;flex:none}
+.av.big{width:110px;height:110px;font-size:40px;margin:auto}
+.fab{position:absolute;right:18px;bottom:18px;width:56px;height:56px;border-radius:50%;border:0;background:var(--g);color:#fff;font-size:24px;box-shadow:0 3px 10px #0006;cursor:pointer}
+input:not([type=checkbox]){width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--fg);margin:6px 0;font:inherit}
+.auth,.pad{padding:28px;display:flex;flex-direction:column;gap:6px;margin:auto 0}
+.auth{text-align:center}.logo{font-size:56px}h1{letter-spacing:3px}
+.pulse{animation:pulse 1s ease-out}@keyframes pulse{from{transform:scale(.5);opacity:0}}
+.btn{padding:13px;border:0;border-radius:10px;background:var(--g);color:#fff;font-weight:700;cursor:pointer;margin-top:8px}
+.btn.red{background:#c0392b}
+a{color:var(--g);cursor:pointer}nav a{cursor:pointer}.err{color:#e74c3c}
+.msgs{padding:10px;display:flex;flex-direction:column;gap:4px}
+.b{max-width:78%;padding:7px 10px;border-radius:12px;word-wrap:break-word;white-space:pre-wrap;cursor:pointer;animation:pop .15s}
+@keyframes pop{from{transform:scale(.92);opacity:0}}
+.b.in{background:var(--in);align-self:flex-start}.b.out{background:var(--out);align-self:flex-end}
+.nm{display:block;color:var(--g);font-weight:700;font-size:12px}
+.rq{border-left:3px solid var(--g);background:#0002;padding:4px 8px;margin-bottom:4px;font-size:12px}
+.ts{display:block;text-align:right;font-size:10px;color:var(--mut)}.rd{color:#3aa0ff}
+.pic{max-width:100%;border-radius:8px;display:block}audio{max-width:220px}
+footer{display:flex;align-items:center;gap:2px;padding:6px;border-top:1px solid var(--line)}
+footer input{flex:1;width:auto;margin:0;border-radius:22px}footer button{color:var(--fg)}
+.rp,.emo{padding:6px 12px;background:var(--in);font-size:13px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.emo span{font-size:24px;cursor:pointer}
+.sheet{position:absolute;inset:0;background:#0006;display:flex;flex-direction:column;justify-content:flex-end;z-index:5}
+.sheet button{padding:16px;border:0;border-top:1px solid var(--line);background:var(--bg);color:var(--fg);font-size:16px}
+label.sw{display:flex;gap:10px;align-items:center;margin:14px 0}
+.ib{background:none;border:0;font-size:22px;cursor:pointer;color:var(--fg)}
+.sv{position:absolute;inset:0;background:linear-gradient(160deg,#00a859,#0b0f0d);color:#fff;z-index:9;display:flex;flex-direction:column}
+.svb{display:flex;gap:3px;padding:8px}.svb i{flex:1;height:3px;background:#fff4;border-radius:2px}.svb i.f{background:#fff}
+.svh{display:flex;justify-content:space-between;align-items:center;padding:4px 14px}.svh button{background:none;border:0;color:#fff;font-size:20px}
+.svc{flex:1;display:grid;place-items:center;padding:20px;text-align:center;font-size:26px;min-height:0}.svc img{max-width:100%;max-height:100%;border-radius:8px}
+.call{position:absolute;inset:0;background:#0b0f0d;color:#fff;z-index:9;display:flex;flex-direction:column;align-items:center}
+.call #rv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.call #lv{position:absolute;right:12px;top:12px;width:100px;border-radius:10px;z-index:1}
+.cn{z-index:1;text-align:center;font-size:24px;margin-top:auto;padding-top:60px}.cn small{display:block;color:#ccc;font-size:14px}
+.cb{z-index:1;display:flex;gap:30px;margin-top:auto;padding-bottom:50px}.cb button{width:64px;height:64px;border-radius:50%;border:0;font-size:26px;background:#ffffff33;cursor:pointer}
+.call #en,.call #dc{background:#c0392b}.call #ac{background:var(--g)}
+.svf{display:flex;gap:8px;padding:10px 12px;align-items:center;justify-content:center}
+.svf input{flex:1;margin:0;border-radius:22px;background:#0006;color:#fff;border-color:#fff4}
+.svf button{background:none;border:0;color:#fff;font-size:20px;cursor:pointer}
+</style>
+</head>
+<body>
+<div id="app"><div class="auth"><div class="logo pulse">💬</div><h1>SHIRAZ CHAT</h1></div></div>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,RecaptchaVerifier,signInWithPhoneNumber} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,collection,doc,setDoc,addDoc,updateDoc,onSnapshot,query,where,orderBy,serverTimestamp,arrayUnion,deleteDoc,Timestamp,getDoc} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getStorage,ref as sref,uploadBytes,getDownloadURL} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
+
+/* ===== 1. PASTE YOUR FIREBASE WEB CONFIG HERE ===== */
+const cfg={apiKey:"AIzaSyBNoG328g4fp-6Oa5QvCsx9tUDEypc6doI",authDomain:"shiraz-chat-af782.firebaseapp.com",projectId:"shiraz-chat-af782",storageBucket:"shiraz-chat-af782.firebasestorage.app",messagingSenderId:"794722844927",appId:"1:794722844927:web:69c180eb662c2cfc588cca"};
+/* ================================================== */
+
+const $=s=>document.querySelector(s),root=$("#app"),SS={serverTimestamps:"estimate"};
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const ms=t=>t?.toMillis?t.toMillis():0;
+const hm=t=>t?.toDate?t.toDate().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}):"";
+const av=(n,p,big)=>p?`<img class="av ${big?"big":""}" src="${esc(p)}">`:`<div class="av ${big?"big":""}">${esc((n||"?")[0]).toUpperCase()}</div>`;
+const EMO=["😀","😂","😍","😊","👍","🙏","😢","😮","🔥","🎉","❤️","😎","🤔","👏","😭","🥳"];
+
+if(cfg.apiKey.startsWith("YOUR")){root.innerHTML='<div class="auth"><div class="logo">💬</div><h1>SHIRAZ CHAT</h1><p>Open this file in a text editor and paste your Firebase config at the top.</p></div>';throw new Error("Firebase config missing")}
+const auth=getAuth(initializeApp(cfg)),db=getFirestore(),stg=getStorage();
+
+let incUnsub=null,me=null,users={},subs=[],userUnsub=null,onUsers=()=>{},tab="chats",ready=false,known=false;
+const clear=()=>{subs.forEach(u=>u());subs=[];onUsers=()=>{}};
+const setTheme=d=>{document.body.classList.toggle("dark",d);try{localStorage.theme=d?"dark":"light"}catch{}};
+try{setTheme(localStorage.theme!=="light")}catch{setTheme(true)}
+
+function sheet(items){const o=document.createElement("div");o.className="sheet";o.innerHTML=items.map((x,i)=>`<button data-i="${i}">${x[0]}</button>`).join("");o.onclick=e=>{const i=e.target.dataset.i;o.remove();if(i!=null)items[i][1]()};root.append(o)}
+const toData=(f,max)=>new Promise(r=>{const i=new Image();i.onload=()=>{const k=Math.min(1,max/Math.max(i.width,i.height)),c=document.createElement("canvas");c.width=i.width*k;c.height=i.height*k;c.getContext("2d").drawImage(i,0,0,c.width,c.height);r(c.toDataURL("image/jpeg",.7))};i.src=URL.createObjectURL(f)});
+
+/* ---------- auth + presence ---------- */
+const route=()=>{if(!ready||!known)return;clear();me?home():login()};
+setTimeout(()=>{ready=true;route()},1500);
+const pres=on=>me?setDoc(doc(db,"users",me.uid),{online:on,lastSeen:serverTimestamp()},{merge:true}).catch(()=>{}):0;
+onAuthStateChanged(auth,u=>{me=u;known=true;userUnsub?.();userUnsub=null;incUnsub?.();incUnsub=null;
+  if(u){userUnsub=onSnapshot(collection(db,"users"),s=>{users={};s.forEach(d=>users[d.id]=d.data(SS));onUsers()});pres(true);incUnsub=onSnapshot(query(collection(db,"calls"),where("to","==",u.uid),where("status","==","ringing")),s=>s.docChanges().forEach(ch=>{const x=ch.doc.data();if(ch.type==="added"&&Date.now()-ms(x.time)<60000)ring(ch.doc.ref,x)}))}
+  route()});
+addEventListener("visibilitychange",()=>pres(!document.hidden));
+addEventListener("pagehide",()=>pres(false));
+
+function login(signup=false){
+  root.innerHTML=`<div class="auth"><div class="logo">💬</div><h1>SHIRAZ CHAT</h1>${signup?'<input id="n" placeholder="Name">':""}<input id="e" type="email" placeholder="Email"><input id="p" type="password" placeholder="Password"><button class="btn" id="go">${signup?"Sign up":"Log in"}</button><a id="sw">${signup?"Have an account? Log in":"New here? Create account"}</a><a id="ph">📱 Continue with phone number</a><p id="err" class="err"></p></div>`;
+  $("#sw").onclick=()=>login(!signup);$("#ph").onclick=phoneLogin;
+  $("#go").onclick=async()=>{try{
+    if(signup){const n=$("#n").value.trim();if(!n)throw Error("Enter your name");
+      const c=await createUserWithEmailAndPassword(auth,$("#e").value,$("#p").value);
+      await setDoc(doc(db,"users",c.user.uid),{name:n,email:c.user.email,status:"Hey there! I am using SHIRAZ CHAT",photo:"",online:true,lastSeen:serverTimestamp()});
+    }else await signInWithEmailAndPassword(auth,$("#e").value,$("#p").value);
+  }catch(e){const x=$("#err");if(x)x.textContent=e.message}};
+}
+
+const post=async(cid,o)=>{const cr=doc(db,"chats",cid);
+  await addDoc(collection(cr,"messages"),{from:me.uid,type:"text",text:"",data:"",url:"",name:"",reply:null,time:serverTimestamp(),readBy:[me.uid],deleted:false,...o});
+  await updateDoc(cr,{lastMessage:o.type==="image"?"📷 Photo":o.type==="audio"?"🎤 Voice message":o.type==="file"?"📄 "+o.name:o.type==="video"?"🎥 Video":o.text,lastTime:serverTimestamp(),["typing."+me.uid]:false})};
+
+function fwd(m){sheet(Object.entries(users).filter(([i])=>i!==me.uid).map(([i,u])=>["➡ "+esc(u.name),async()=>{
+  const cid=[me.uid,i].sort().join("_");await setDoc(doc(db,"chats",cid),{members:[me.uid,i],isGroup:false},{merge:true});
+  await post(cid,{type:m.type,text:m.text||"",data:m.data||"",url:m.url||"",name:m.name||"",fwd:true});alert("Forwarded")}]))}
+
+/* ---------- status ---------- */
+function statusTab(){
+  let st=[],by={};const L=$("#list");
+  const draw=()=>{by={};st.forEach(s=>(by[s.uid]??=[]).push(s));const m=by[me.uid]||[],u=users[me.uid]||{},lk=m.reduce((a,x)=>a+Object.values(x.likes||{}).filter(Boolean).length,0);
+    L.innerHTML=`<div class="row" data-u="${me.uid}">${av(u.name,u.photo)}<div class="grow"><b>My status</b><small>${m.length?m.length+" update(s) · ❤ "+lk+" · tap to view":"Add a status update"}</small></div><button class="ib" id="add">＋</button></div>`+
+      Object.entries(by).filter(([i])=>i!==me.uid).map(([i,l])=>`<div class="row" data-u="${i}">${av(users[i]?.name,users[i]?.photo)}<div class="grow"><b>${esc(users[i]?.name)}</b><small>${hm(l[l.length-1].time)}</small></div></div>`).join("")};
+  onUsers=draw;
+  subs.push(onSnapshot(query(collection(db,"statuses"),where("time",">",Timestamp.fromMillis(Date.now()-864e5))),s=>{st=s.docs.map(d=>({id:d.id,...d.data(SS)})).sort((a,b)=>ms(a.time)-ms(b.time));draw()}));
+  const add=o=>addDoc(collection(db,"statuses"),{uid:me.uid,text:"",data:"",likes:{},time:serverTimestamp(),...o});
+  L.onclick=e=>{
+    if(e.target.closest("#add"))return sheet([["✏️ Text status",()=>{const t=prompt("Write your status");if(t?.trim())add({type:"text",text:t.trim()})}],
+      ["🖼 Photo status",()=>{const f=document.createElement("input");f.type="file";f.accept="image/*";f.onchange=async()=>f.files[0]&&add({type:"image",data:await toData(f.files[0],800)});f.click()}]]);
+    const r=e.target.closest(".row");if(r&&by[r.dataset.u])viewStatus(by[r.dataset.u])};
+}
+function viewStatus(list){
+  let i=0,t;const o=document.createElement("div");o.className="sv";root.append(o);
+  const close=()=>{clearTimeout(t);o.remove()};
+  const nl=s=>Object.values(s.likes||{}).filter(Boolean).length;
+  const next=()=>{clearTimeout(t);t=setTimeout(()=>{i++;show()},5000)};
+  const show=()=>{clearTimeout(t);if(i>=list.length)return close();const s=list[i],own=s.uid===me.uid,liked=!!(s.likes||{})[me.uid];
+    o.innerHTML=`<div class="svb">${list.map((_,k)=>`<i class="${k<=i?"f":""}"></i>`).join("")}</div><div class="svh"><span>${esc(users[s.uid]?.name)} · ${hm(s.time)}</span><span>${own?'<button id="dl">🗑</button>':""}<button id="xx">✕</button></span></div><div class="svc">${s.type==="image"?`<img src="${esc(s.data)}">`:`<p>${esc(s.text)}</p>`}</div><div class="svf">${own?`<button id="lk">❤ ${nl(s)} likes · tap to see who</button>`:`<input id="sr" placeholder="Reply to status…" autocomplete="off"><button id="sl">${liked?"❤️":"🤍"} ${nl(s)}</button><button id="ss">➤</button>`}</div>`;
+    o.querySelector(".svf").onclick=e=>e.stopPropagation();
+    o.querySelector("#xx").onclick=e=>{e.stopPropagation();close()};
+    if(own){
+      o.querySelector("#dl").onclick=e=>{e.stopPropagation();deleteDoc(doc(db,"statuses",s.id));close()};
+      o.querySelector("#lk").onclick=async()=>{clearTimeout(t);const d=await getDoc(doc(db,"statuses",s.id)),l=d.data()?.likes||{},ids=Object.keys(l).filter(k=>l[k]);
+        sheet(ids.length?ids.map(k=>["❤ "+esc(users[k]?.name||"Someone"),()=>{}]):[["No likes yet",()=>{}]])};
+    }else{
+      const inp=o.querySelector("#sr");
+      inp.onfocus=()=>clearTimeout(t);inp.onblur=next;
+      o.querySelector("#sl").onclick=async()=>{s.likes={...(s.likes||{}),[me.uid]:!liked};show();
+        await updateDoc(doc(db,"statuses",s.id),{["likes."+me.uid]:!liked})};
+      const send=async()=>{const v=inp.value.trim();if(!v)return;inp.value="";const cid=[me.uid,s.uid].sort().join("_");
+        await setDoc(doc(db,"chats",cid),{members:[me.uid,s.uid],isGroup:false},{merge:true});
+        await post(cid,{text:v,reply:"Status: "+(s.type==="image"?"📷 Photo":s.text)});alert("Reply sent")};
+      o.querySelector("#ss").onclick=send;inp.onkeydown=e=>{if(e.key==="Enter")send()};
+    }
+    if(own||true)next()};
+  o.onclick=()=>{i++;show()};show();
+}
+
+/* ---------- voice + video calls (WebRTC, signalling via Firestore) ---------- */
+function callsTab(){
+  const draw=()=>{$("#list").innerHTML=Object.entries(users).filter(([i])=>i!==me.uid).map(([i,u])=>`<div class="row">${av(u.name,u.photo)}<div class="grow"><b>${esc(u.name)}</b><small>${u.online?"online":"offline"}</small></div><button class="ib" data-i="${i}" data-v="0">📞</button><button class="ib" data-i="${i}" data-v="1">📹</button></div>`).join("")||'<p class="mut" style="padding:30px;text-align:center">No contacts yet</p>'};
+  onUsers=draw;draw();
+  $("#list").onclick=e=>{const b=e.target.closest(".ib");if(b)call(doc(collection(db,"calls")),b.dataset.i,b.dataset.v==="1",true)};
+}
+function ring(ref,x){
+  const o=document.createElement("div");o.className="call";
+  o.innerHTML=`<div class="cn"><b>${esc(users[x.from]?.name||"Someone")}</b><small>Incoming ${x.video?"video":"voice"} call…</small></div><div class="cb"><button id="dc">❌</button><button id="ac">✅</button></div>`;
+  root.append(o);
+  const un=onSnapshot(ref,d=>{if(d.data()?.status!=="ringing"){un();o.remove()}});
+  o.querySelector("#ac").onclick=()=>{un();o.remove();call(ref,x.from,x.video,false,x.offer)};
+  o.querySelector("#dc").onclick=()=>{un();o.remove();updateDoc(ref,{status:"declined"})};
+}
+async function call(ref,peer,video,caller,offer){
+  let st;try{st=await navigator.mediaDevices.getUserMedia({audio:true,video})}catch{return alert("Camera or microphone not allowed (use https or localhost)")}
+  const pc=new RTCPeerConnection({iceServers:[{urls:"stun:stun.l.google.com:19302"},{urls:["turn:openrelay.metered.ca:80","turn:openrelay.metered.ca:443","turn:openrelay.metered.ca:443?transport=tcp"],username:"openrelayproject",credential:"openrelayproject"}]}),un=[],q=[],o=document.createElement("div");
+  let done=false,ans=false;
+  o.className="call";
+  o.innerHTML=`<video id="rv" autoplay playsinline></video><video id="lv" autoplay playsinline muted ${video?"":"hidden"}></video><div class="cn"><b>${esc(users[peer]?.name)}</b><small id="cs">${caller?"Calling…":"Connecting…"}</small></div><div class="cb"><button id="mu">🎤</button><button id="en">📵</button></div>`;
+  root.append(o);o.querySelector("#lv").srcObject=st;
+  const end=push=>{if(done)return;done=true;un.forEach(u=>u());pc.close();st.getTracks().forEach(t=>t.stop());o.remove();if(push)updateDoc(ref,{status:"ended"}).catch(()=>{})};
+  const addIce=c=>pc.remoteDescription?pc.addIceCandidate(c).catch(()=>{}):q.push(c);
+  const flush=()=>q.splice(0).forEach(c=>pc.addIceCandidate(c).catch(()=>{}));
+  st.getTracks().forEach(t=>pc.addTrack(t,st));
+  pc.ontrack=e=>{const v=o.querySelector("#rv");v.srcObject=e.streams[0];v.play().catch(()=>{});o.querySelector("#cs").textContent="Connected"};
+  pc.onicecandidate=e=>e.candidate&&addDoc(collection(ref,caller?"callerIce":"calleeIce"),e.candidate.toJSON());
+  pc.oniceconnectionstatechange=()=>{if(pc.iceConnectionState==="failed")o.querySelector("#cs").textContent="Connection failed (network is blocking the call)"};
+  o.querySelector("#en").onclick=()=>end(true);
+  o.querySelector("#mu").onclick=e=>{const t=st.getAudioTracks()[0];t.enabled=!t.enabled;e.target.textContent=t.enabled?"🎤":"🔇"};
+  un.push(onSnapshot(collection(ref,caller?"calleeIce":"callerIce"),s=>s.docChanges().forEach(c=>c.type==="added"&&addIce(new RTCIceCandidate(c.doc.data())))));
+  const watch=()=>un.push(onSnapshot(ref,async d=>{const x=d.data();if(!x)return;
+    if(x.status==="ended"||x.status==="declined")return end(false);
+    if(caller&&x.answer&&!ans){ans=true;await pc.setRemoteDescription(x.answer);flush()}}));
+  if(caller){const of=await pc.createOffer();await pc.setLocalDescription(of);await setDoc(ref,{from:me.uid,to:peer,video,status:"ringing",offer:{type:of.type,sdp:of.sdp},time:serverTimestamp()});watch()}
+  else{watch();await pc.setRemoteDescription(offer);flush();const an=await pc.createAnswer();await pc.setLocalDescription(an);await updateDoc(ref,{status:"active",answer:{type:an.type,sdp:an.sdp}})}
+}
+
+/* ---------- phone number login (SMS code) ---------- */
+function phoneLogin(){
+  root.innerHTML=`<div class="auth"><div class="logo">📱</div><h1>SHIRAZ CHAT</h1><input id="pn" type="tel" placeholder="+923001234567"><input id="nm" placeholder="Your name"><input id="cd" placeholder="6-digit code" hidden><button class="btn" id="sn">Send code</button><button class="btn" id="vf" hidden>Verify and continue</button><a id="bk">← Back</a><p id="err" class="err"></p></div>`;
+  $("#bk").onclick=()=>login();
+  const rv=new RecaptchaVerifier(auth,"sn",{size:"invisible"});let cf;
+  const bad=e=>{$("#err").textContent=e.message};
+  $("#sn").onclick=async()=>{try{if(!$("#nm").value.trim())throw Error("Enter your name");
+    cf=await signInWithPhoneNumber(auth,$("#pn").value.replace(/\s/g,""),rv);
+    $("#cd").hidden=$("#vf").hidden=false;$("#sn").hidden=true}catch(e){bad(e);rv.clear()}};
+  $("#vf").onclick=async()=>{try{const c=await cf.confirm($("#cd").value.trim()),r=doc(db,"users",c.user.uid);
+    if(!(await getDoc(r)).exists())await setDoc(r,{name:$("#nm").value.trim(),email:c.user.phoneNumber,status:"Hey there! I am using SHIRAZ CHAT",photo:"",online:true,lastSeen:serverTimestamp()})}catch(e){bad(e)}};
+}
+
+/* ---------- group info: photo, name, add / remove members ---------- */
+function groupInfo(cid){
+  clear();const cref=doc(db,"chats",cid);let c={members:[]},first=true;
+  root.innerHTML=`<header><button id="b">←</button><b>Group info</b></header><main><div class="pad" style="margin:0"><div id="gp" style="cursor:pointer;text-align:center"></div><input type="file" id="gpi" accept="image/*" hidden><input id="gn" placeholder="Group name"><button class="btn" id="gs">Save name</button><button class="btn" id="ga">＋ Add members</button><b id="mh" style="margin-top:14px"></b><div id="ml"></div></div></main>`;
+  const draw=()=>{
+    $("#gp").innerHTML=av(c.name,c.photo,1)+'<small style="display:block;margin-top:6px">Tap to change group photo</small>';
+    if(first&&c.name){$("#gn").value=c.name;first=false}
+    $("#mh").textContent=c.members.length+" members";
+    $("#ml").innerHTML=c.members.map(m=>{const u=users[m]||{};return `<div class="row">${av(u.name,u.photo)}<div class="grow"><b>${esc(u.name)}${m===c.admin?" · admin":""}</b><small>${esc(u.status)}</small></div>${me.uid===c.admin&&m!==me.uid?`<button class="ib" data-r="${m}">✕</button>`:""}</div>`}).join("")};
+  onUsers=draw;
+  subs.push(onSnapshot(cref,d=>{c=d.data()||{members:[]};draw()}));
+  $("#b").onclick=()=>chat(cid);
+  $("#gp").onclick=()=>$("#gpi").click();
+  $("#gpi").onchange=async e=>{const f=e.target.files[0];if(f)await updateDoc(cref,{photo:await toData(f,256)})};
+  $("#gs").onclick=async()=>{const n=$("#gn").value.trim();if(n){await updateDoc(cref,{name:n});alert("Saved")}};
+  $("#ga").onclick=()=>people(true,cid);
+  $("#ml").onclick=e=>{const b=e.target.closest("[data-r]");if(b&&confirm("Remove this member?"))updateDoc(cref,{members:c.members.filter(m=>m!==b.dataset.r)})};
+}
+
+/* ---------- home ---------- */
+function home(){
+  clear();
+  root.innerHTML=`<header><b>SHIRAZ CHAT</b><span><button id="s">🔍</button><button id="g">👥</button><button id="st">⚙️</button></span></header><nav>${["chats","status","calls"].map(t=>`<a data-t="${t}" class="${t===tab?"on":""}">${t.toUpperCase()}</a>`).join("")}</nav><main id="list"></main><button class="fab" id="nc">💬</button>`;
+  $("#s").onclick=$("#nc").onclick=()=>people(false);$("#g").onclick=()=>people(true);$("#st").onclick=profile;
+  document.querySelectorAll("nav a").forEach(a=>a.onclick=()=>{tab=a.dataset.t;home()});
+  if(tab==="status")return statusTab();if(tab==="calls")return callsTab();
+  let chats=[];
+  const draw=()=>{$("#list").innerHTML=chats.sort((a,b)=>ms(b.lastTime)-ms(a.lastTime)).map(c=>{
+    const o=c.isGroup?{}:users[c.members.find(m=>m!==me.uid)]||{},name=c.isGroup?c.name:o.name||"…";
+    return `<div class="row" data-id="${c.id}">${av(name,c.isGroup?c.photo:o.photo)}<div class="grow"><b>${esc(name)}</b><small>${esc(c.lastMessage)}</small></div><small>${hm(c.lastTime)}</small></div>`}).join("")||'<p class="mut" style="padding:30px;text-align:center">No chats yet. Tap 💬 to start one.</p>'};
+  onUsers=draw;
+  subs.push(onSnapshot(query(collection(db,"chats"),where("members","array-contains",me.uid)),s=>{chats=s.docs.map(d=>({id:d.id,...d.data(SS)})).filter(c=>c.lastTime);draw()}));
+  $("#list").onclick=e=>{const r=e.target.closest(".row");if(r)chat(r.dataset.id)};
+}
+
+/* ---------- new chat / new group + contact search ---------- */
+function people(group,addTo){
+  clear();const sel=new Set();let ex=[];
+  root.innerHTML=`<header><button id="b">←</button><b>${addTo?"Add members":group?"New group":"New chat"}</b></header><div style="padding:0 14px">${group&&!addTo?'<input id="gn" placeholder="Group name">':""}<input id="q" placeholder="Search by name or email"></div><main id="pl"></main>${group?'<button class="fab" id="ok">✓</button>':""}`;
+  const draw=()=>{const t=$("#q").value.toLowerCase();
+    $("#pl").innerHTML=Object.entries(users).filter(([id,u])=>id!==me.uid&&!ex.includes(id)&&((u.name||"")+" "+(u.email||"")).toLowerCase().includes(t)).map(([id,u])=>`<div class="row" data-id="${id}">${av(u.name,u.photo)}<div class="grow"><b>${esc(u.name)}</b><small>${esc(u.status)}</small></div>${group?`<span>${sel.has(id)?"☑":"☐"}</span>`:""}</div>`).join("")};
+  onUsers=draw;draw();$("#q").oninput=draw;$("#b").onclick=()=>addTo?groupInfo(addTo):home();if(addTo)getDoc(doc(db,"chats",addTo)).then(d=>{ex=d.data().members;draw()});
+  $("#pl").onclick=async e=>{const r=e.target.closest(".row");if(!r)return;const id=r.dataset.id;
+    if(group){sel.has(id)?sel.delete(id):sel.add(id);draw();return}
+    const cid=[me.uid,id].sort().join("_");
+    await setDoc(doc(db,"chats",cid),{members:[me.uid,id],isGroup:false},{merge:true});chat(cid)};
+  if(group)$("#ok").onclick=async()=>{if(addTo){if(!sel.size)return;await updateDoc(doc(db,"chats",addTo),{members:arrayUnion(...sel)});return groupInfo(addTo)}const n=$("#gn").value.trim();if(!n||!sel.size)return alert("Enter a group name and pick members");
+    const r=await addDoc(collection(db,"chats"),{members:[me.uid,...sel],isGroup:true,name:n,admin:me.uid,lastMessage:"Group created",lastTime:serverTimestamp()});chat(r.id)};
+}
+
+/* ---------- chat (private + group) ---------- */
+function chat(cid){
+  clear();let c={members:[]},msgs=[],first=true,typing=false,tmr,reply=null,rec,qs="";
+  const cref=doc(db,"chats",cid);
+  root.innerHTML=`<header><button id="b">←</button><div id="hd" class="grow"></div><button id="sc">🔍</button><button id="c1">📞</button><button id="c2">📹</button></header><div style="padding:0 10px"><input id="sq" placeholder="Search in this chat" hidden></div><main id="ms" class="msgs"></main><div id="rp" class="rp" hidden></div><div id="emo" class="emo" hidden>${EMO.map(e=>`<span>${e}</span>`).join("")}</div><footer><button id="em">😊</button><button id="at">📎</button><input id="tx" placeholder="Message" autocomplete="off"><button id="mic">🎤</button><button id="sd">➤</button></footer><input type="file" id="fi" hidden>`;
+  const setTyping=v=>{typing=v;updateDoc(cref,{["typing."+me.uid]:v}).catch(()=>{})};
+  const hdr=()=>{const o=c.isGroup?{}:users[c.members.find(m=>m!==me.uid)]||{},name=c.isGroup?c.name:o.name||"…",typ=Object.entries(c.typing||{}).some(([k,v])=>v&&k!==me.uid);
+    const sub=typ?"typing…":c.isGroup?c.members.length+" members · tap for info":o.online?"online":o.lastSeen?.toDate?"last seen "+o.lastSeen.toDate().toLocaleString([],{month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"}):"";
+    $("#hd").innerHTML=`<div class="hrow">${av(name,c.isGroup?c.photo:o.photo)}<div><b>${esc(name)}</b><small>${sub}</small></div></div>`};
+  const draw=()=>{const box=$("#ms"),low=box.scrollHeight-box.scrollTop-box.clientHeight<80;
+    box.innerHTML=msgs.filter(m=>!qs||(m.text||"").toLowerCase().includes(qs)).map(m=>{const mine=m.from===me.uid,rd=m.readBy.length>1;
+      const body=m.deleted?"<i>🚫 This message was deleted</i>":m.type==="image"?`<img class="pic" src="${esc(m.data)}">`:m.type==="audio"?`<audio controls src="${esc(m.data)}"></audio>`:m.type==="video"?`<video class="pic" controls preload="metadata" src="${esc(m.url)}"></video>`:m.type==="file"?`<a href="${esc(m.url||m.data)}" target="_blank" rel="noopener" download="${esc(m.name)}">📄 ${esc(m.name)}</a>`:esc(m.text);
+      return `<div class="b ${mine?"out":"in"}" data-id="${m.id}">${c.isGroup&&!mine?`<span class="nm">${esc(users[m.from]?.name)}</span>`:""}${m.fwd?"<small>↪ Forwarded</small>":""}${m.reply?`<div class="rq">${esc(m.reply)}</div>`:""}${body}<span class="ts">${hm(m.time)}${mine?` <span class="${rd?"rd":""}">${rd?"✓✓":"✓"}</span>`:""}</span></div>`}).join("");
+    if(low||first)box.scrollTop=box.scrollHeight;first=false};
+  onUsers=()=>{hdr();draw()};$("#hd").onclick=()=>{if(c.isGroup)groupInfo(cid)};
+  subs.push(onSnapshot(cref,d=>{c=d.data(SS)||{members:[]};hdr()}));
+  subs.push(onSnapshot(query(collection(cref,"messages"),orderBy("time")),s=>{
+    msgs=s.docs.map(d=>({id:d.id,...d.data(SS)}));
+    s.docs.forEach(d=>{const m=d.data();if(m.from!==me.uid&&!m.readBy.includes(me.uid))updateDoc(d.ref,{readBy:arrayUnion(me.uid)}).catch(()=>{})});
+    draw()}));
+  const send=async o=>{await post(cid,{reply,...o});reply=null;$("#rp").hidden=true};
+  $("#sc").onclick=()=>{const x=$("#sq");x.hidden=!x.hidden;qs="";x.value="";draw()};
+  $("#sq").oninput=e=>{qs=e.target.value.toLowerCase();draw()};
+  const callPeer=v=>c.isGroup?alert("Calls work in private chats"):call(doc(collection(db,"calls")),c.members.find(m=>m!==me.uid),v,true);
+  $("#c1").onclick=()=>callPeer(false);$("#c2").onclick=()=>callPeer(true);
+  $("#b").onclick=()=>{setTyping(false);home()};
+  $("#sd").onclick=()=>{const t=$("#tx").value.trim();if(!t)return;$("#tx").value="";send({text:t})};
+  $("#tx").onkeydown=e=>{if(e.key==="Enter")$("#sd").click()};
+  $("#tx").oninput=()=>{if(!typing)setTyping(true);clearTimeout(tmr);tmr=setTimeout(()=>setTyping(false),2000)};
+  $("#em").onclick=()=>$("#emo").hidden=!$("#emo").hidden;
+  $("#emo").onclick=e=>{if(e.target.tagName==="SPAN")$("#tx").value+=e.target.textContent};
+  $("#at").onclick=()=>$("#fi").click();
+  $("#fi").onchange=async e=>{const f=e.target.files[0];if(!f)return;e.target.value="";
+    if(f.type.startsWith("image/"))return send({type:"image",data:await toData(f,800)});
+    if(f.type.startsWith("video/")||f.size>700000){
+      if(f.size>25e6)return alert("File too big (max 25 MB)");
+      try{const r=sref(stg,`chat_media/${cid}/${Date.now()}_${f.name.replace(/[^\w.-]/g,"_")}`);await uploadBytes(r,f);
+        return send({type:f.type.startsWith("video/")?"video":"file",url:await getDownloadURL(r),name:f.name})}
+      catch(x){return alert("Upload failed: "+x.message+" (Firebase Storage must be enabled)")}}
+    const fr=new FileReader();fr.onload=()=>send({type:"file",data:fr.result,name:f.name});fr.readAsDataURL(f)};
+  $("#mic").onclick=async()=>{
+    if(rec){rec.stop();return}
+    try{const st=await navigator.mediaDevices.getUserMedia({audio:true}),ch=[];
+      rec=new MediaRecorder(st,{audioBitsPerSecond:24000});
+      rec.ondataavailable=e=>ch.push(e.data);
+      rec.onstop=()=>{st.getTracks().forEach(t=>t.stop());const b=new Blob(ch,{type:rec.mimeType});rec=null;$("#mic").textContent="🎤";
+        const fr=new FileReader();fr.onload=()=>fr.result.length<900000?send({type:"audio",data:fr.result}):alert("Voice message too long");fr.readAsDataURL(b)};
+      rec.start();$("#mic").textContent="⏹";setTimeout(()=>rec?.stop(),60000);
+    }catch{alert("Microphone not allowed")}};
+  $("#ms").onclick=e=>{const b=e.target.closest(".b");if(!b||e.target.closest("audio,a,video"))return;
+    const m=msgs.find(x=>x.id===b.dataset.id);if(!m||m.deleted)return;
+    sheet([["↩ Reply",()=>{reply=m.type==="text"?m.text:m.type==="image"?"📷 Photo":m.type==="file"?"📄 "+m.name:m.type==="video"?"🎥 Video":"🎤 Voice message";const r=$("#rp");r.hidden=false;r.innerHTML=`<span class="grow">${esc(reply)}</span><button id="x">✕</button>`;$("#x").onclick=()=>{reply=null;r.hidden=true}}],
+      ["➡ Forward",()=>fwd(m)],...(m.type==="text"?[["⧉ Copy",()=>navigator.clipboard.writeText(m.text)]]:[]),
+      ...(m.from===me.uid?[["🗑 Delete",()=>updateDoc(doc(cref,"messages",m.id),{deleted:true,text:"",data:"",url:""})]]:[])])};
+}
+
+/* ---------- profile + settings ---------- */
+function profile(){
+  clear();const u=users[me.uid]||{};
+  root.innerHTML=`<header><button id="b">←</button><b>Profile & settings</b></header><div class="pad"><label id="pa" style="cursor:pointer">${av(u.name,u.photo,1)}<input type="file" id="pi" accept="image/*" hidden></label><input id="pn" value="${esc(u.name)}" placeholder="Name"><input id="ps" value="${esc(u.status)}" placeholder="Status"><button class="btn" id="sv">Save</button><label class="sw"><input type="checkbox" id="dk" ${document.body.classList.contains("dark")?"checked":""}> Dark mode</label><button class="btn red" id="lo">Sign out</button></div>`;
+  $("#b").onclick=home;
+  $("#pi").onchange=async e=>{const f=e.target.files[0];if(!f)return;const d=await toData(f,256);await updateDoc(doc(db,"users",me.uid),{photo:d});$("#pa").firstElementChild.outerHTML=av(u.name,d,1)};
+  $("#sv").onclick=async()=>{await updateDoc(doc(db,"users",me.uid),{name:$("#pn").value.trim(),status:$("#ps").value.trim()});alert("Profile saved")};
+  $("#dk").onchange=e=>setTheme(e.target.checked);
+  $("#lo").onclick=async()=>{await pres(false);await signOut(auth)};
+}
+</script>
+</body>
+</html>
